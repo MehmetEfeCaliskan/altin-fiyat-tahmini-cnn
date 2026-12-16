@@ -1,0 +1,21 @@
+Model,Kume,Grup,Oznitelik_sayisi,MSE_artisi_%,Std
+CNN-1D,dogrulama,Altın teknik,7,6.001,1.765
+CNN-1D,dogrulama,Gümüş ve petrol,2,0.099,0.315
+CNN-1D,dogrulama,Dolar endeksi,1,0.147,0.152
+CNN-1D,dogrulama,Fed ve faizler,7,0.891,0.905
+CNN-1D,dogrulama,Borsalar ve VIX,6,-0.251,0.723
+CNN-1D,test,Altın teknik,7,2.245,1.740
+CNN-1D,test,Gümüş ve petrol,2,-1.576,0.289
+CNN-1D,test,Dolar endeksi,1,1.092,0.047
+CNN-1D,test,Fed ve faizler,7,0.195,1.005
+CNN-1D,test,Borsalar ve VIX,6,-4.376,0.216
+TCN,dogrulama,Altın teknik,7,0.779,0.851
+TCN,dogrulama,Gümüş ve petrol,2,0.127,0.274
+TCN,dogrulama,Dolar endeksi,1,-0.201,0.162
+TCN,dogrulama,Fed ve faizler,7,0.587,1.285
+TCN,dogrulama,Borsalar ve VIX,6,-0.775,0.342
+TCN,test,Altın teknik,7,6.308,1.627
+TCN,test,Gümüş ve petrol,2,0.858,0.149
+TCN,test,Dolar endeksi,1,0.011,0.122
+TCN,test,Fed ve faizler,7,0.279,0.186
+TCN,test,Borsalar ve VIX,6,0.339,0.250

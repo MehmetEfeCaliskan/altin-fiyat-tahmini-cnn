@@ -1,0 +1,52 @@
+{
+  "oznitelik_seti": "makro_fark",
+  "oznitelikler": [
+    "altin_getiri",
+    "gumus_getiri",
+    "dolar_endeksi_getiri",
+    "petrol_getiri",
+    "sp500_getiri",
+    "faiz_degisim",
+    "altin_ort20_uzaklik",
+    "altin_ort50_uzaklik",
+    "altin_oynaklik5",
+    "altin_oynaklik20",
+    "altin_rsi14",
+    "altin_gumus_orani",
+    "fed_degisim_60g",
+    "faiz_3ay_degisim",
+    "reel_faiz_degisim",
+    "enflasyon_bekl_degisim",
+    "vix_degisim",
+    "dax_getiri",
+    "nikkei_getiri",
+    "bist100_getiri"
+  ],
+  "y_std": [
+    0.01170421577990055,
+    0.02022184059023857,
+    0.030716512352228165,
+    0.036121539771556854
+  ],
+  "modeller": {
+    "CNN-1D": {
+      "parametre": 26468,
+      "sure_sn": 25.7,
+      "ort_epoch": 18.2,
+      "dogrulama_mse_tohum_ort": 0.6864293217658997,
+      "dogrulama_mse_topluluk": 0.6443127393722534
+    },
+    "TCN": {
+      "parametre": 24996,
+      "sure_sn": 88.8,
+      "ort_epoch": 18.0,
+      "dogrulama_mse_tohum_ort": 0.6804678201675415,
+      "dogrulama_mse_topluluk": 0.6510809659957886
+    }
+  },
+  "test_donemi": [
+    "2023-01-03",
+    "2026-12-02"
+  ],
+  "test_ornek": 986
+}

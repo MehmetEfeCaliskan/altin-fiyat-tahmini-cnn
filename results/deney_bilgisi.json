@@ -1,4 +1,5 @@
 {
+  "oznitelik_seti": "temel",
   "oznitelikler": [
     "altin_getiri",
     "gumus_getiri",
@@ -22,13 +23,17 @@
   "modeller": {
     "CNN-1D": {
       "parametre": 25188,
-      "sure_sn": 25.7,
-      "ort_epoch": 18.0
+      "sure_sn": 27.4,
+      "ort_epoch": 18.0,
+      "dogrulama_mse_tohum_ort": 0.661608362197876,
+      "dogrulama_mse_topluluk": 0.643832266330719
     },
     "TCN": {
       "parametre": 23972,
-      "sure_sn": 105.7,
-      "ort_epoch": 21.4
+      "sure_sn": 109.5,
+      "ort_epoch": 21.4,
+      "dogrulama_mse_tohum_ort": 0.6629268527030945,
+      "dogrulama_mse_topluluk": 0.6481971144676208
     }
   },
   "test_donemi": [

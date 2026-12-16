@@ -1,0 +1,8 @@
+Set,Model,Dogrulama_MSE,Naife_gore_%
+Temel (12),CNN-1D,0.6438,-0.1917
+Temel (12),TCN,0.6482,-0.8709
+Makro (23),CNN-1D,0.6335,1.4233
+Makro (23),TCN,0.6544,-1.8407
+"Makro, yalnız değişim (20)",CNN-1D,0.6443,-0.2664
+"Makro, yalnız değişim (20)",TCN,0.6511,-1.3197
+—,Naif,0.6426,0.0000

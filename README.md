@@ -13,6 +13,8 @@ Altın fiyatının (ons/USD) **1, 3, 7 ve 10 işlem günü** sonrası için 1 bo
 | 4. Ölçüm | `src/metrikler.py` | MAE, RMSE, MAPE, yön doğruluğu, Diebold-Mariano, Pesaran-Timmermann |
 | 5. Eğitim | `src/egit.py` | Tüm modelleri eğitir, test eder, tabloyu ve grafikleri üretir |
 | 6. Tahmin | `src/tahmin_et.py` | Güncel veriyle gelecek 1/3/7/10 gün tahmini |
+| 1b. Makro veri | `src/makro_indir.py` | Fed faizi, reel faiz, enflasyon beklentisi (FRED); 3 aylık faiz, VIX, DAX, Nikkei, BIST 100 (Yahoo) |
+| 7. Ablasyon | `src/karsilastir.py` | Temel ve makro deneylerin karşılaştırması + permütasyon önemi |
 
 ## Kurulum ve çalıştırma
 
@@ -21,6 +23,12 @@ pip install -r requirements.txt
 python src/veri_indir.py      # veriyi indir (data/ içinde hazır bir kopya da var)
 python src/egit.py            # eğit + değerlendir (4 çekirdekli CPU'da ~2-3 dk, GPU gerekmez)
 python src/tahmin_et.py       # en güncel veriyle tahmin
+
+# Makro veri genişletmesi (ablasyon çalışması)
+python src/makro_indir.py
+python src/egit.py --set makro        # 23 öznitelik
+python src/egit.py --set makro_fark   # seviyeler hariç, 20 öznitelik
+python src/karsilastir.py
 ```
 
 ## Yöntem
@@ -97,11 +105,34 @@ Tam tablo: `results/metrikler.csv`.*
 - Birden fazla test yapıldığı için (çoklu karşılaştırma) p-değerleri dikkatle yorumlanmalıdır.
 - Haber ve jeopolitik olaylar gibi fiyat dışı bilgiler modele dahil değildir.
 
+## Makro veri genişletmesi (ablasyon çalışması)
+
+Danışman önerisiyle temel 12 özniteliğe 11 makroekonomik öznitelik eklendi. Amaç, "Makro veri eklemek tahmini iyileştiriyor mu?" sorusunu cevaplamaktı.
+
+| Grup | Öznitelikler | Kaynak |
+|---|---|---|
+| Fed ve faizler | Fed politika faizi (seviye + 60 günlük değişim), 3 aylık bono faizi değişimi, 10 yıllık reel faiz (seviye + değişim), enflasyon beklentisi değişimi | FRED, Yahoo |
+| Borsalar ve risk | VIX (log seviye + değişim), DAX, Nikkei 225, BIST 100 getirileri | Yahoo |
+
+FRED serileri, yayın gecikmesi nedeniyle 1 işlem günü geciktirilerek kullanılır. Üç öznitelik seti karşılaştırıldı: **Temel (12)**, **Makro (23)** ve **Makro, yalnız değişim (20)**. Son set, eğitimde görülmemiş seviyelere çıkabilen Fed faizi, reel faiz ve VIX seviyelerini içermez.
+
+**Bulgular** (`results/karsilastirma/`):
+
+1. **Anlamlı iyileşme yok.** Makro modellerin temel modellere karşı Diebold-Mariano testinde tüm p-değerleri > 0,05 çıktı.
+2. **Doğrulama ile test çelişiyor.** Doğrulama setinde (2021–22) en iyi varyant Makro CNN-1D'ydi: naife göre %1,4 daha iyi. Testte (2023–26) ise en kötüsü oldu: 10 günde beceri −12,3. Bu, makro ilişkilerin dönemden döneme değiştiğini (dağılım kayması) gösteriyor. 2021–22'de faizler sıfırdan yükselmeye başlıyordu, 2023–26'da uzun süre yüksek kaldı.
+3. **TCN makro veriden fayda gördü.** 10 günlük beceri −9,2'den −2,2'ye çıktı, ancak bu iyileşme anlamlı değil (DM p = 0,34).
+4. **Permütasyon önemi:** Modeller en çok altının kendi geçmişine (teknik öznitelikler) dayanıyor; bu grup karıştırılınca hata %2–6 artıyor. Fed ve faiz grubunun katkısı %1'in altında. CNN-1D'de "Borsalar ve VIX" grubu karıştırılınca test hatası %4,4 *azalıyor*: Model bu grupla 2005–2020'de bir ilişki öğrenmiş, fakat bu ilişki 2023–26'da geçerli değil.
+
+**Sonuç:** Fed faizi ve borsa verileri, altının *uzun vadeli* seviyesini açıklamada önemlidir. Ancak 1–10 günlük getiriyi tahmin etmede, bu bilgiler fiyata zaten hızla yansıdığı için ek fayda sağlamamaktadır.
+
 ## Grafikler (`results/`)
 - `1_veri_ve_bolmeler.png`: Altın fiyatı ve eğitim/doğrulama/test bölmesi
 - `2_ogrenme_egrileri.png`: Eğitim ve doğrulama kaybı
 - `3_test_tahminleri.png`: 4 ufuk için gerçek ve tahmin değerleri
 - `4_yakin_plan_7gun.png`: Son 120 gün, 7 günlük tahmin
 - `5_metrik_karsilastirma.png`: MAPE ve yön doğruluğu karşılaştırması
+- `makro/`, `makro_fark/`: Makro deneylerin aynı grafikleri
+- `karsilastirma/beceri_karsilastirma.png`: Üç öznitelik setinin naife göre becerisi
+- `karsilastirma/oznitelik_onemi.png`: Permütasyon önemi (hangi veri grubu ne kadar kullanılıyor)
 
 > Akademik çalışmadır, yatırım tavsiyesi değildir.

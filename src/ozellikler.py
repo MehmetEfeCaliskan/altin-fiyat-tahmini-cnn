@@ -58,6 +58,30 @@ def oznitelik_cikar(veri: pd.DataFrame) -> pd.DataFrame:
     return o
 
 
+# Seviye öznitelikleri: test döneminde eğitimde görülmemiş seviyelere çıkabilirler
+# (ör. 2023'te Fed faizi %5,5). "makro_fark" seti bunları dışarıda bırakır.
+MAKRO_SEVIYELER = ["fed_faizi", "reel_faiz", "vix_log"]
+
+
+def makro_oznitelik_cikar(makro: pd.DataFrame, seviyeler: bool = True) -> pd.DataFrame:
+    """Hocanın önerisiyle eklenen makroekonomik öznitelikler (11 adet, seviyesiz 8 adet)."""
+    o = pd.DataFrame(index=makro.index)
+    # Fed ve faizler
+    o["fed_faizi"] = makro["fed_faizi"]                                       # politika faizi seviyesi
+    o["fed_degisim_60g"] = makro["fed_faizi"] - makro["fed_faizi"].shift(60)  # son ~3 ayda faiz artırım/indirim
+    o["faiz_3ay_degisim"] = makro["faiz_3ay"].diff()                          # Fed beklentisindeki günlük değişim
+    o["reel_faiz"] = makro["reel_faiz_10y"]                                   # reel faiz seviyesi
+    o["reel_faiz_degisim"] = makro["reel_faiz_10y"].diff()
+    o["enflasyon_bekl_degisim"] = makro["enflasyon_beklentisi"].diff()
+    # Korku endeksi (seviye log'u durağana yakındır)
+    o["vix_log"] = np.log(makro["vix"])
+    o["vix_degisim"] = np.log(makro["vix"]).diff()
+    # Diğer borsalar
+    for s in ["dax", "nikkei", "bist100"]:
+        o[f"{s}_getiri"] = np.log(makro[s]).diff()
+    return o if seviyeler else o.drop(columns=MAKRO_SEVIYELER)
+
+
 def hedef_cikar(fiyat: pd.Series) -> pd.DataFrame:
     lf = np.log(fiyat)
     return pd.DataFrame({f"h{h}": lf.shift(-h) - lf for h in UFUKLAR}, index=fiyat.index)
@@ -76,8 +100,11 @@ def pencerele(O: np.ndarray, Y: np.ndarray, F: np.ndarray, tarihler, idx) -> Ver
     return VeriSeti(X, Y[idx].astype(np.float32), F[idx], tarihler[idx])
 
 
-def veri_setlerini_hazirla(veri: pd.DataFrame):
+def veri_setlerini_hazirla(veri: pd.DataFrame, makro: pd.DataFrame | None = None, seviyeler: bool = True):
+    """makro=None -> temel (12 öznitelik); makro -> 23; makro + seviyeler=False -> 20."""
     oz = oznitelik_cikar(veri)
+    if makro is not None:
+        oz = oz.join(makro_oznitelik_cikar(makro.reindex(veri.index), seviyeler))
     hedef = hedef_cikar(veri["altin"])
     gecerli = oz.notna().all(axis=1)
     oz, hedef, fiyat = oz[gecerli], hedef[gecerli], veri["altin"][gecerli]

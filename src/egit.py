@@ -1,11 +1,14 @@
 """
 5. ADIM: EĞİTİM + DEĞERLENDİRME (tüm deney tek komutla)
 
-Çalıştırma:  python src/egit.py
-Çıktılar:
-  results/metrikler.csv          -> her model x her ufuk için tüm ölçütler
-  results/*.png                  -> grafikler (rapora/sunuma koyulacak)
-  modeller/*.pt                  -> eğitilmiş ağırlıklar (tahmin_et.py kullanır)
+Çalıştırma:  python src/egit.py               (temel deney: 12 piyasa özniteliği)
+             python src/egit.py --set makro   (temel + 11 makro öznitelik = 23)
+             python src/egit.py --set makro_fark  (seviyeler hariç, yalnız değişimler = 20)
+Çıktılar (temel -> results/ ve modeller/, makro -> results/makro/ ve modeller/makro/):
+  metrikler.csv          -> her model x her ufuk için tüm ölçütler
+  test_tahminleri.npz    -> test tahminleri (karsilastir.py kullanır)
+  *.png                  -> grafikler (rapora/sunuma koyulacak)
+  *.pt                   -> eğitilmiş ağırlıklar (tahmin_et.py kullanır)
 
 Eğitim stratejisi:
   - Kayıp: MSE (hedefler her ufuk için eğitim std'sine bölünür -> 4 çıktı dengeli öğrenir)
@@ -14,6 +17,7 @@ Eğitim stratejisi:
   - Topluluk (ensemble): Her mimari 5 farklı rastgele tohumla eğitilir, tahminlerin
     ortalaması alınır -> tek bir şanslı/şanssız başlangıca bağlı kalmayız.
 """
+import argparse
 import copy
 import json
 import time
@@ -35,6 +39,22 @@ from ozellikler import UFUKLAR, veri_setlerini_hazirla
 KOK = Path(__file__).resolve().parent.parent
 SONUC = KOK / "results"
 MODEL_DIR = KOK / "modeller"
+
+
+OZ_SETLERI = ["temel", "makro", "makro_fark"]
+
+
+def klasorler(oz_seti: str):
+    """Temel deney eski yerlerinde kalır; makro deney alt klasörlere yazılır."""
+    return (SONUC, MODEL_DIR) if oz_seti == "temel" else (SONUC / oz_seti, MODEL_DIR / oz_seti)
+
+
+def veri_yukle(oz_seti: str):
+    veri = pd.read_csv(KOK / "data" / "piyasa_verisi.csv", index_col=0, parse_dates=True)
+    makro = None
+    if oz_seti.startswith("makro"):
+        makro = pd.read_csv(KOK / "data" / "makro_verisi.csv", index_col=0, parse_dates=True)
+    return veri, makro
 TOHUMLAR = [0, 1, 2, 3, 4]
 CNN_MODELLERI = ["CNN-1D", "TCN"]
 MAKS_EPOCH, SABIR, BATCH, LR = 150, 15, 64, 1e-3
@@ -82,6 +102,7 @@ def ag_egit(ad, setler, y_std, tohum):
                 break
     model.load_state_dict(en_iyi)
     model.eval()
+    gecmis["en_iyi_dogrulama"] = en_iyi_kayip
     return model, gecmis
 
 
@@ -98,10 +119,15 @@ def ridge_egit(setler, son_gun=20):
 
 
 def main():
-    SONUC.mkdir(exist_ok=True)
-    MODEL_DIR.mkdir(exist_ok=True)
-    veri = pd.read_csv(KOK / "data" / "piyasa_verisi.csv", index_col=0, parse_dates=True)
-    setler, oz_adlari, _ = veri_setlerini_hazirla(veri)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--set", dest="oz_seti", default="temel", choices=OZ_SETLERI)
+    oz_seti = ap.parse_args().oz_seti
+    sonuc_dir, model_dir = klasorler(oz_seti)
+    sonuc_dir.mkdir(parents=True, exist_ok=True)
+    model_dir.mkdir(parents=True, exist_ok=True)
+    veri, makro = veri_yukle(oz_seti)
+    setler, oz_adlari, _ = veri_setlerini_hazirla(veri, makro, seviyeler=oz_seti != "makro_fark")
+    print(f"Öznitelik seti: {oz_seti}")
     for ad in ["egitim", "dogrulama", "test"]:
         s = setler[ad]
         print(f"{ad:10s}: {len(s.X):5d} örnek  {s.tarih.min().date()} -> {s.tarih.max().date()}")
@@ -117,15 +143,19 @@ def main():
     gecmisler, bilgi = {}, {}
     for ad in CNN_MODELLERI:
         t0 = time.time()
-        tt = []
+        tt, dt = [], []
         for tohum in TOHUMLAR:
             model, gecmis = ag_egit(ad, setler, y_std, tohum)
             tt.append(ag_tahmin(model, test.X, y_std))
-            torch.save(model.state_dict(), MODEL_DIR / f"{ad}_tohum{tohum}.pt")
+            dt.append(ag_tahmin(model, setler["dogrulama"].X, y_std) / y_std)
+            torch.save(model.state_dict(), model_dir / f"{ad}_tohum{tohum}.pt")
             gecmisler.setdefault(ad, []).append(gecmis)
         tahminler[ad] = np.mean(tt, axis=0)
         bilgi[ad] = {"parametre": parametre_sayisi(model), "sure_sn": round(time.time() - t0, 1),
-                     "ort_epoch": float(np.mean([len(g["egitim"]) for g in gecmisler[ad]]))}
+                     "ort_epoch": float(np.mean([len(g["egitim"]) for g in gecmisler[ad]])),
+                     "dogrulama_mse_tohum_ort": float(np.mean([g["en_iyi_dogrulama"] for g in gecmisler[ad]])),
+                     "dogrulama_mse_topluluk": float(np.mean(
+                         (np.mean(dt, axis=0) - setler["dogrulama"].y / y_std) ** 2))}
         print(f"{ad}: {bilgi[ad]['parametre']:,} parametre, {bilgi[ad]['sure_sn']} sn, "
               f"ort. {bilgi[ad]['ort_epoch']:.0f} epoch")
 
@@ -147,17 +177,20 @@ def main():
             satirlar.append(m)
     tablo = pd.DataFrame(satirlar)[["Ufuk_gun", "Model", "MAE", "RMSE", "MAPE_%", "Yon_Dogrulugu_%",
                                     "Beceri_vs_Naif_%", "DM_p_degeri", "PT_yon_p_degeri"]]
-    tablo.to_csv(SONUC / "metrikler.csv", index=False, float_format="%.4f")
-    json.dump({"oznitelikler": oz_adlari, "y_std": y_std.tolist(), "modeller": bilgi,
+    tablo.to_csv(sonuc_dir / "metrikler.csv", index=False, float_format="%.4f")
+    np.savez(sonuc_dir / "test_tahminleri.npz", gercek_getiri=test.y, fiyat=test.fiyat,
+             tarih=test.tarih.values.astype("datetime64[D]"), modeller=np.array(list(tahminler)),
+             **{f"tahmin_{ad}": ty for ad, ty in tahminler.items()})
+    json.dump({"oznitelik_seti": oz_seti, "oznitelikler": oz_adlari, "y_std": y_std.tolist(), "modeller": bilgi,
                "test_donemi": [str(test.tarih.min().date()), str(test.tarih.max().date())],
-               "test_ornek": len(test.X)}, open(SONUC / "deney_bilgisi.json", "w"), indent=2, ensure_ascii=False)
+               "test_ornek": len(test.X)}, open(sonuc_dir / "deney_bilgisi.json", "w"), indent=2, ensure_ascii=False)
     pd.set_option("display.width", 200)
     print("\n", tablo.round(3).to_string(index=False))
 
-    grafikler(veri, setler, tahminler, gecmisler, tablo)
+    grafikler(veri, setler, tahminler, gecmisler, tablo, sonuc_dir)
 
 
-def grafikler(veri, setler, tahminler, gecmisler, tablo):
+def grafikler(veri, setler, tahminler, gecmisler, tablo, SONUC):
     plt.rcParams.update({"figure.dpi": 120, "axes.grid": True, "grid.alpha": 0.3})
     renk = {"Naif": "#888888", "Drift": "#009E73", "Ridge": "#E69F00", "CNN-1D": "#0072B2", "TCN": "#D55E00"}
 

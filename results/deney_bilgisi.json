@@ -1,0 +1,39 @@
+{
+  "oznitelikler": [
+    "altin_getiri",
+    "gumus_getiri",
+    "dolar_endeksi_getiri",
+    "petrol_getiri",
+    "sp500_getiri",
+    "faiz_degisim",
+    "altin_ort20_uzaklik",
+    "altin_ort50_uzaklik",
+    "altin_oynaklik5",
+    "altin_oynaklik20",
+    "altin_rsi14",
+    "altin_gumus_orani"
+  ],
+  "y_std": [
+    0.011691556312143803,
+    0.020206613466143608,
+    0.03071262687444687,
+    0.03611234575510025
+  ],
+  "modeller": {
+    "CNN-1D": {
+      "parametre": 25188,
+      "sure_sn": 25.7,
+      "ort_epoch": 18.0
+    },
+    "TCN": {
+      "parametre": 23972,
+      "sure_sn": 105.7,
+      "ort_epoch": 21.4
+    }
+  },
+  "test_donemi": [
+    "2023-01-03",
+    "2026-12-02"
+  ],
+  "test_ornek": 986
+}

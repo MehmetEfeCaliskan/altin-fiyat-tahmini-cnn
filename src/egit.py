@@ -183,7 +183,7 @@ def main():
              **{f"tahmin_{ad}": ty for ad, ty in tahminler.items()})
     json.dump({"oznitelik_seti": oz_seti, "oznitelikler": oz_adlari, "y_std": y_std.tolist(), "modeller": bilgi,
                "test_donemi": [str(test.tarih.min().date()), str(test.tarih.max().date())],
-               "test_ornek": len(test.X)}, open(sonuc_dir / "deney_bilgisi.json", "w"), indent=2, ensure_ascii=False)
+               "test_ornek": len(test.X)}, open(sonuc_dir / "deney_bilgisi.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     pd.set_option("display.width", 200)
     print("\n", tablo.round(3).to_string(index=False))
 

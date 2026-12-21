@@ -1,0 +1,14 @@
+[server]
+# Tarayıcıyı baslat.bat açar; headless ilk çalıştırmadaki e-posta sorusunu da atlar
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#B8860B"
+
+[client]
+# Sunumda "Deploy" gibi geliştirici düğmelerini gizle
+toolbarMode = "minimal"

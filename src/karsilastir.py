@@ -57,7 +57,7 @@ def tahminleri_yukle(oz_seti):
 def dogrulama_tablosu():
     satir = []
     for s in OZ_SETLERI:
-        bilgi = json.load(open(klasorler(s)[0] / "deney_bilgisi.json"))["modeller"]
+        bilgi = json.load(open(klasorler(s)[0] / "deney_bilgisi.json", encoding="utf-8"))["modeller"]
         for m, b in bilgi.items():
             satir.append({"Set": SET_AD[s], "Model": m, "Dogrulama_MSE": b["dogrulama_mse_topluluk"]})
     veri, _ = veri_yukle("temel")
@@ -97,7 +97,7 @@ def permutasyon_onemi(oz_seti="makro", tekrar=10):
     """Her grup için: karıştırınca ölçekli MSE yüzde kaç artıyor (5 tohum ortalaması)."""
     veri, makro = veri_yukle(oz_seti)
     setler, oz_adlari, _ = veri_setlerini_hazirla(veri, makro, seviyeler=oz_seti != "makro_fark")
-    y_std = np.array(json.load(open(klasorler(oz_seti)[0] / "deney_bilgisi.json"))["y_std"], dtype=np.float32)
+    y_std = np.array(json.load(open(klasorler(oz_seti)[0] / "deney_bilgisi.json", encoding="utf-8"))["y_std"], dtype=np.float32)
     rng = np.random.default_rng(0)
     satir = []
     for model_ad in ["CNN-1D", "TCN"]:

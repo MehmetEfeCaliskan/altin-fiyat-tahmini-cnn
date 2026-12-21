@@ -15,8 +15,23 @@ Altın fiyatının (ons/USD) **1, 3, 7 ve 10 işlem günü** sonrası için 1 bo
 | 6. Tahmin | `src/tahmin_et.py` | Güncel veriyle gelecek 1/3/7/10 gün tahmini |
 | 1b. Makro veri | `src/makro_indir.py` | Fed faizi, reel faiz, enflasyon beklentisi (FRED); 3 aylık faiz, VIX, DAX, Nikkei, BIST 100 (Yahoo) |
 | 7. Ablasyon | `src/karsilastir.py` | Temel ve makro deneylerin karşılaştırması + permütasyon önemi |
+| 8. Arayüz | `app.py`, `baslat.bat` | Tarayıcıda çalışan sunum arayüzü (Streamlit); Windows için çift tıkla başlatıcı |
 
-## Kurulum ve çalıştırma
+## Sunum arayüzü (Windows, tek tıkla)
+
+1. [python.org](https://www.python.org/downloads/) adresinden **Python 3.12** kurun; kurulumun ilk ekranında
+   **"Add Python to PATH"** kutusunu işaretleyin.
+2. Depoyu indirin (GitHub → Code → Download ZIP) ve klasöre çıkarın.
+3. **`baslat.bat`** dosyasına çift tıklayın. İlk açılışta kütüphaneleri kurar (internet gerekir, 5–10 dk);
+   sonraki açılışlar birkaç saniye sürer. Tarayıcıda `http://localhost:8501` açılır.
+
+Arayüzde (`app.py`, Streamlit) dört sekme var: **Canlı tahmin**, **Test sonuçları**, **Makro veri deneyi**,
+**Proje hakkında**. Soldaki menüden model (CNN-1D/TCN), öznitelik seti ve veri kaynağı seçilir. İnternet
+yoksa veya Yahoo engelliyse **"Depodaki veri (çevrimdışı)"** seçeneği depodaki hazır veriyle çalışır.
+
+Linux/macOS: `pip install -r requirements.txt && streamlit run app.py`
+
+## Kurulum ve çalıştırma (komut satırı)
 
 ```bash
 pip install -r requirements.txt

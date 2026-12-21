@@ -1,5 +1,5 @@
 """
-Sunum arayüzü: tarayıcıda açılan canlı altın fiyatı tahmini.
+GoldForecast-CNN — sunum arayüzü: tarayıcıda açılan canlı altın fiyatı tahmini.
 
 Çalıştırma (Windows):  baslat.bat dosyasına çift tıklayın
 Elle çalıştırma:       streamlit run app.py
@@ -24,7 +24,7 @@ SET_ETIKET = {
     "makro_fark": "Makro, yalnız değişim (20)",
 }
 
-st.set_page_config(page_title="Altın Fiyatı Tahmini", page_icon="📈", layout="wide")
+st.set_page_config(page_title="GoldForecast-CNN", page_icon="📈", layout="wide")
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -59,9 +59,10 @@ with st.sidebar:
     if st.button("Veriyi yenile", width="stretch"):
         veriyi_cek.clear()
     st.divider()
-    st.caption("Bitirme projesi · Yazılım Mühendisliği\n\nAkademik çalışmadır, yatırım tavsiyesi değildir.")
+    st.caption("GoldForecast-CNN · Bitirme projesi · Yazılım Mühendisliği\n\nAkademik çalışmadır, yatırım tavsiyesi değildir.")
 
-st.title("Evrişimli Sinir Ağları ile Altın Fiyatı Tahmini")
+st.title("GoldForecast-CNN")
+st.markdown("#### Zaman Serisi Verileriyle Derin Öğrenme Tabanlı Altın Fiyatı Tahmin Modeli")
 st.caption("Ons altın (USD) için 1, 3, 7 ve 10 işlem günü sonrası tahmin · 5 modelli topluluk ortalaması")
 
 sekme_tahmin, sekme_test, sekme_makro, sekme_hakkinda = st.tabs(

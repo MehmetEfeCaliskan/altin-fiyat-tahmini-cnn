@@ -92,7 +92,8 @@ def main():
     except FileNotFoundError as e:
         raise SystemExit(str(e))
 
-    print(f"\nModel: {a.model}, öznitelik seti: {a.oz_seti} ({t['model_sayisi']} modelli topluluk)")
+    print("\nGoldForecast-CNN — altın fiyatı tahmini")
+    print(f"Model: {a.model}, öznitelik seti: {a.oz_seti} ({t['model_sayisi']} modelli topluluk)")
     print(f"Son veri günü: {t['tarih'].date()}   Altın: {t['bugun']:,.2f} $\n")
     print(f"{'Ufuk':>8} | {'Tahmin ($)':>11} | {'Değişim':>8} | {'Yön':>6} | Modeller arası yayılım")
     print("-" * 68)

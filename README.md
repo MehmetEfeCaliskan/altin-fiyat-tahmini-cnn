@@ -1,4 +1,6 @@
-# Evrişimli Sinir Ağları (CNN) ile Altın Fiyatı Tahmini
+# GoldForecast-CNN
+
+**Zaman Serisi Verileriyle Derin Öğrenme Tabanlı Altın Fiyatı Tahmin Modeli**
 
 Altın fiyatının (ons/USD) **1, 3, 7 ve 10 işlem günü** sonrası için 1 boyutlu evrişimli sinir ağlarıyla
 (CNN-1D ve TCN) tahmin edilmesi ve başarımın istatistiksel olarak ölçülmesi.

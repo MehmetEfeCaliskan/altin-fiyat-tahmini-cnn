@@ -1,9 +1,9 @@
 @echo off
-REM Altin Fiyati Tahmini - Windows baslatici
+REM GoldForecast-CNN - Windows baslatici
 REM Cift tiklayin: ilk calistirmada kurulum yapar (internet gerekir, 5-10 dk), sonra uygulamayi acar.
 chcp 65001 >nul
 cd /d "%~dp0"
-title Altin Fiyati Tahmini
+title GoldForecast-CNN
 
 if exist ".venv\Scripts\python.exe" goto calistir
 

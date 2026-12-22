@@ -5,6 +5,10 @@ chcp 65001 >nul
 cd /d "%~dp0"
 title GoldForecast-CNN
 
+REM ZIP icinden calistirilmissa (Windows gecici klasore acar) kurulum yol uzunlugu yuzunden bozulur
+set "YOL=%~dp0"
+if /i not "%YOL:\AppData\Local\Temp\=%"=="%YOL%" goto zip_icinden
+
 if exist ".venv\Scripts\python.exe" goto calistir
 
 echo ============================================================
@@ -43,6 +47,15 @@ start "" cmd /c "timeout /t 6 >nul & start http://localhost:8501"
 pause
 exit /b 0
 
+:zip_icinden
+echo.
+echo [HATA] Bu dosya ZIP'in icinden calistirildi.
+echo Once ZIP dosyasina sag tiklayin, "Tumunu ayikla" deyin ve kisa bir klasore cikarin,
+echo ornegin:  C:\GoldForecast
+echo Sonra cikardiginiz klasordeki baslat.bat dosyasina cift tiklayin.
+pause
+exit /b 1
+
 :python_yok
 echo.
 echo [HATA] Python bulunamadi.
@@ -61,7 +74,9 @@ exit /b 1
 
 :hata_kurulum
 echo.
-echo [HATA] Kutuphaneler yuklenemedi. Internet baglantinizi kontrol edin.
+echo [HATA] Kutuphaneler yuklenemedi.
+echo - Internet baglantinizi kontrol edin.
+echo - Klasor yolu cok uzunsa projeyi C:\GoldForecast gibi kisa bir yere tasiyin.
 echo Yarim kalan kurulumu silmek icin ".venv" klasorunu silip tekrar deneyin.
 rmdir /s /q .venv
 pause

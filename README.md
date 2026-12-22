@@ -23,7 +23,8 @@ Altın fiyatının (ons/USD) **1, 3, 7 ve 10 işlem günü** sonrası için 1 bo
 
 1. [python.org](https://www.python.org/downloads/) adresinden **Python 3.12** kurun; kurulumun ilk ekranında
    **"Add Python to PATH"** kutusunu işaretleyin.
-2. Depoyu indirin (GitHub → Code → Download ZIP) ve klasöre çıkarın.
+2. Depoyu indirin (GitHub → Code → Download ZIP). ZIP'e sağ tıklayıp **Tümünü ayıkla** deyin ve
+   `C:\GoldForecast` gibi **kısa bir klasöre** çıkarın (ZIP'in içinden çalıştırmayın).
 3. **`baslat.bat`** dosyasına çift tıklayın. İlk açılışta kütüphaneleri kurar (internet gerekir, 5–10 dk);
    sonraki açılışlar birkaç saniye sürer. Tarayıcıda `http://localhost:8501` açılır.
 

@@ -13,6 +13,7 @@ Neden bu seriler?
 Çalıştırma:  python src/veri_indir.py
 Çıktı:       data/piyasa_verisi.csv
 """
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -30,12 +31,24 @@ BASLANGIC = "2005-01-01"
 CIKTI = Path(__file__).resolve().parent.parent / "data" / "piyasa_verisi.csv"
 
 
+def yahoo_indir(sembol: str, baslangic: str, deneme: int = 4) -> pd.DataFrame:
+    """Yahoo bazen kısa süreli boş yanıt verir (çok sık istek); birkaç kez bekleyip yeniden dener."""
+    for i in range(deneme):
+        try:
+            df = yf.download(sembol, start=baslangic, progress=False, auto_adjust=True)
+            if not df.empty:
+                return df
+        except Exception:  # noqa: BLE001  (ağ hatası: tekrar dene)
+            pass
+        if i < deneme - 1:
+            time.sleep(2 * (i + 1))
+    raise RuntimeError(f"Yahoo Finance'ten {sembol} indirilemedi")
+
+
 def indir() -> pd.DataFrame:
     seriler = {}
     for sembol, ad in SEMBOLLER.items():
-        df = yf.download(sembol, start=BASLANGIC, progress=False, auto_adjust=True)
-        if df.empty:
-            raise RuntimeError(f"{sembol} indirilemedi")
+        df = yahoo_indir(sembol, BASLANGIC)
         seriler[ad] = df["Close"].squeeze()
         print(f"{ad:14s} {len(df):5d} gün  ({df.index.min().date()} -> {df.index.max().date()})")
 

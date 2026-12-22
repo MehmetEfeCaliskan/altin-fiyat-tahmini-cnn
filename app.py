@@ -39,7 +39,8 @@ def veri_al(oz_seti: str, yerel: bool):
     try:
         return *veriyi_cek(oz_seti, False), "Canlı (Yahoo Finance" + (" + FRED)" if oz_seti != "temel" else ")")
     except Exception as e:  # noqa: BLE001
-        st.warning(f"Canlı veri indirilemedi, depodaki veri kullanılıyor. ({type(e).__name__})")
+        st.warning(f"Canlı veri indirilemedi, depodaki veri kullanılıyor. Sebep: {e}. "
+                   "Birkaç dakika sonra soldaki 'Veriyi yenile' ile tekrar deneyebilirsiniz.")
         return *veriyi_cek(oz_seti, True), "Depodaki veri (canlı indirme başarısız)"
 
 

@@ -22,11 +22,13 @@ Veri sızıntısına karşı: FRED serileri bir gün sonra yayımlandığı içi
 Çıktı:       data/makro_verisi.csv  (altının işlem günlerine hizalı)
 """
 import io
+import time
 import urllib.request
 from pathlib import Path
 
 import pandas as pd
-import yfinance as yf
+
+from veri_indir import yahoo_indir
 
 KOK = Path(__file__).resolve().parent.parent
 PIYASA = KOK / "data" / "piyasa_verisi.csv"
@@ -43,18 +45,23 @@ YAHOO = {
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
 
-def fred(seri_id: str) -> pd.Series:
-    with urllib.request.urlopen(FRED_URL.format(seri_id), timeout=60) as yanit:
-        df = pd.read_csv(io.BytesIO(yanit.read()), index_col=0, parse_dates=True, na_values=".")
+def fred(seri_id: str, deneme: int = 3) -> pd.Series:
+    for i in range(deneme):
+        try:
+            with urllib.request.urlopen(FRED_URL.format(seri_id), timeout=60) as yanit:
+                df = pd.read_csv(io.BytesIO(yanit.read()), index_col=0, parse_dates=True, na_values=".")
+            break
+        except Exception as e:  # noqa: BLE001
+            if i == deneme - 1:
+                raise RuntimeError(f"FRED'den {seri_id} indirilemedi ({e})") from e
+            time.sleep(2 * (i + 1))
     return df.iloc[:, 0].astype(float).dropna()
 
 
 def indir(altin_gunleri: pd.DatetimeIndex) -> pd.DataFrame:
     seriler = {}
     for sembol, ad in YAHOO.items():
-        df = yf.download(sembol, start=BASLANGIC, progress=False, auto_adjust=True)
-        if df.empty:
-            raise RuntimeError(f"{sembol} indirilemedi")
+        df = yahoo_indir(sembol, BASLANGIC)
         seriler[ad] = df["Close"].squeeze()
         print(f"{ad:20s} {len(df):5d} gün  (Yahoo {sembol})")
 

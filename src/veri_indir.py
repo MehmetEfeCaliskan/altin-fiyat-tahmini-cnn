@@ -13,7 +13,10 @@ Neden bu seriler?
 Çalıştırma:  python src/veri_indir.py
 Çıktı:       data/piyasa_verisi.csv
 """
+import json
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import pandas as pd
@@ -31,18 +34,42 @@ BASLANGIC = "2005-01-01"
 CIKTI = Path(__file__).resolve().parent.parent / "data" / "piyasa_verisi.csv"
 
 
-def yahoo_indir(sembol: str, baslangic: str, deneme: int = 4) -> pd.DataFrame:
-    """Yahoo bazen kısa süreli boş yanıt verir (çok sık istek); birkaç kez bekleyip yeniden dener."""
+def _yahoo_dogrudan(sembol: str, baslangic: str) -> pd.DataFrame:
+    """Yedek yol: yfinance kütüphanesi (curl_cffi) bazı Windows makinelerde antivirüs/SSL
+    yüzünden bağlanamıyor. Aynı veriyi Python'un standart urllib'i ile doğrudan çeker."""
+    p1 = int(pd.Timestamp(baslangic).timestamp())
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+           f"{urllib.parse.quote(sembol)}?period1={p1}&period2={int(time.time())}&interval=1d")
+    istek = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(istek, timeout=30) as yanit:
+        sonuc = json.load(yanit)["chart"]["result"][0]
+    tarih = (pd.to_datetime(sonuc["timestamp"], unit="s", utc=True)
+             .tz_convert(sonuc["meta"]["exchangeTimezoneName"]).tz_localize(None).normalize())
+    kapanis = pd.Series(sonuc["indicators"]["quote"][0]["close"], index=tarih, dtype=float).dropna()
+    kapanis = kapanis[~kapanis.index.duplicated(keep="last")]
+    return pd.DataFrame({"Close": kapanis})
+
+
+def yahoo_indir(sembol: str, baslangic: str, deneme: int = 3) -> pd.DataFrame:
+    """Önce yfinance, olmazsa doğrudan Yahoo; Yahoo bazen kısa süreli boş yanıt verdiği için
+    birkaç kez bekleyip yeniden dener."""
+    son_hata = "boş yanıt"
     for i in range(deneme):
         try:
             df = yf.download(sembol, start=baslangic, progress=False, auto_adjust=True)
             if not df.empty:
                 return df
-        except Exception:  # noqa: BLE001  (ağ hatası: tekrar dene)
-            pass
+        except Exception as e:  # noqa: BLE001
+            son_hata = f"{type(e).__name__}: {e}"
+        try:
+            df = _yahoo_dogrudan(sembol, baslangic)
+            if not df.empty:
+                return df
+        except Exception as e:  # noqa: BLE001
+            son_hata = f"{type(e).__name__}: {e}"
         if i < deneme - 1:
             time.sleep(2 * (i + 1))
-    raise RuntimeError(f"Yahoo Finance'ten {sembol} indirilemedi")
+    raise RuntimeError(f"Yahoo Finance'ten {sembol} indirilemedi ({son_hata})")
 
 
 def indir() -> pd.DataFrame:

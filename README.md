@@ -125,7 +125,7 @@ Tam tablo: `results/metrikler.csv`.*
 
 ## Makro veri genişletmesi (ablasyon çalışması)
 
-Danışman önerisiyle temel 12 özniteliğe 11 makroekonomik öznitelik eklendi. Amaç, "Makro veri eklemek tahmini iyileştiriyor mu?" sorusunu cevaplamaktı.
+Temel 12 özniteliğe 11 makroekonomik öznitelik eklendi. Amaç, "Makro veri eklemek tahmini iyileştiriyor mu?" sorusunu cevaplamaktı.
 
 | Grup | Öznitelikler | Kaynak |
 |---|---|---|

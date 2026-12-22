@@ -64,7 +64,7 @@ MAKRO_SEVIYELER = ["fed_faizi", "reel_faiz", "vix_log"]
 
 
 def makro_oznitelik_cikar(makro: pd.DataFrame, seviyeler: bool = True) -> pd.DataFrame:
-    """Hocanın önerisiyle eklenen makroekonomik öznitelikler (11 adet, seviyesiz 8 adet)."""
+    """Makroekonomik öznitelikler (11 adet, seviyesiz 8 adet)."""
     o = pd.DataFrame(index=makro.index)
     # Fed ve faizler
     o["fed_faizi"] = makro["fed_faizi"]                                       # politika faizi seviyesi

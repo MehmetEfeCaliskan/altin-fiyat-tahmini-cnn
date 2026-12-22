@@ -1,5 +1,5 @@
 """
-1b. ADIM: MAKROEKONOMİK VERİ TOPLAMA (hocanın önerisi: Fed faizi, borsalar vb.)
+1b. ADIM: MAKROEKONOMİK VERİ TOPLAMA (Fed faizi, faizler, borsalar ve VIX)
 
 Yahoo Finance:
   - ^IRX      : ABD 3 aylık hazine bonosu faizi -> Fed beklentilerini günlük yansıtır

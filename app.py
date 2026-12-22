@@ -146,7 +146,7 @@ with sekme_test:
 with sekme_makro:
     st.subheader("Fed faizi ve borsa verileri tahmini iyileştirdi mi?")
     st.markdown(
-        "Danışman önerisiyle 11 makroekonomik öznitelik eklendi: **Fed politika faizi, 10 yıllık reel faiz, "
+        "Temel özniteliklere 11 makroekonomik öznitelik eklendi: **Fed politika faizi, 10 yıllık reel faiz, "
         "enflasyon beklentisi, 3 aylık bono faizi, VIX, DAX, Nikkei 225 ve BIST 100**. Aynı modeller üç "
         "öznitelik setiyle eğitilip karşılaştırıldı.\n\n"
         "**Sonuç:** Makro veri hiçbir modelde anlamlı iyileşme sağlamadı (tüm Diebold-Mariano p > 0,05). "

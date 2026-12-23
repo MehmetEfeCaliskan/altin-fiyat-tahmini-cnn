@@ -153,4 +153,14 @@ FRED serileri, yayın gecikmesi nedeniyle 1 işlem günü geciktirilerek kullan�
 - `karsilastirma/beceri_karsilastirma.png`: Üç öznitelik setinin naife göre becerisi
 - `karsilastirma/oznitelik_onemi.png`: Permütasyon önemi (hangi veri grubu ne kadar kullanılıyor)
 
+## Yapay zeka kullanımı
+
+Bu projede yapay zeka asistanı **Claude** (Anthropic) kapsamlı biçimde kullanılmıştır. Kodun yazılması,
+deneylerin çalıştırılması, hata ayıklama, sunum arayüzünün geliştirilmesi ve rapor taslağının hazırlanması
+Claude ile birlikte yapılmıştır. Proje gereksinimleri, kapsam kararları ve çalışmanın yönlendirilmesi
+öğrenciye aittir.
+
+Depodaki commit geçmişi bu çalışma sürecini olduğu gibi göstermektedir. Tüm sonuçlar depodaki kodla
+yeniden üretilebilir.
+
 > Akademik çalışmadır, yatırım tavsiyesi değildir.

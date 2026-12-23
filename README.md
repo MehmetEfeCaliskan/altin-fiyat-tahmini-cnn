@@ -157,10 +157,9 @@ FRED serileri, yayın gecikmesi nedeniyle 1 işlem günü geciktirilerek kullan�
 
 Bu projede yapay zeka asistanı **Claude** (Anthropic) kapsamlı biçimde kullanılmıştır. Kodun yazılması,
 deneylerin çalıştırılması, hata ayıklama, sunum arayüzünün geliştirilmesi ve rapor taslağının hazırlanması
-Claude ile birlikte yapılmıştır. Proje gereksinimleri, kapsam kararları ve çalışmanın yönlendirilmesi
+Claude tarafından destek alınarak geliştirilmiştir. Proje gereksinimleri, kapsam kararları ve çalışmanın yönlendirilmesi
 öğrenciye aittir.
 
-Depodaki commit geçmişi bu çalışma sürecini olduğu gibi göstermektedir. Tüm sonuçlar depodaki kodla
-yeniden üretilebilir.
+
 
 > Akademik çalışmadır, yatırım tavsiyesi değildir.
